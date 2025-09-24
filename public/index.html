@@ -5,57 +5,104 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kropsfakta</title>
     <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 20px;
-      background: #f5f5f5;
-      color: #222;
+    body { 
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background: #f5f5f5;
+    color: #222;
     }
+
     h1 {
-      margin-bottom: 10px;
+    margin-bottom: 10px;
     }
-    #dob {
-      padding: 5px;
-      font-size: 1rem;
+
+    #date-of-birth {
+    padding: 5px;
+    font-size: 1rem;
     }
+
     button {
-      padding: 6px 12px;
-      font-size: 1rem;
-      margin-left: 5px;
-      cursor: pointer;
+    padding: 6px 12px;
+    font-size: 1rem;
+    margin-left: 5px;
+    cursor: pointer;
     }
-    #facts {
-      margin-top: 20px;
-      padding: 10px;
-      background: white;
-      border-radius: 5px;
+    
+    .results {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 16px;
     }
-    #facts p {
-      margin: 4px 0;
+
+    #facts-container {
+    list-style: none;
+    padding: 0;
+    margin: 0;
     }
-    #facts p b {
-      margin-right: 6px;
+
+    #facts-container li {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
     }
+
+    #facts-container li:last-child {
+    border-bottom: none;
+    }
+
+    #facts-container b {
+    margin-right: 6px;
+    }
+
     .error {
-      color: red;
+    color: red;
+    margin-top: 8px;
     }
+
+    .muted {
+        color: #555;
+    }
+
+    #live-clock {
+        margin: 8px 0 12px;
+        font-size: 0.95rem;
+    }
+
   </style>
 </head>
 <body>
     <h1>Fakta om din krop</h1>
     <p>Har du også nogle gange tænkt: "Har jeg overhovedet oprettet noget med mit liv?"</p>
     <p>Så kan du ånde lettet op, for selv hvis du ikke har, så har din krop knoklet for dig hele vejen</p>
+    <p>Indtast din fødselsdag forneden, for at se hvor meget den egentlig har arbejdet for dig:</p>
 
-    <input type="date" id="date-of-birth">
-    <button id="show-facts-btn">Se fakta</button>
+    <p id="live-clock" class="muted"></p>
 
-    <div id="facts-container"></div>
+    <section>
+      <form id="facts-form">
+        <label for="date-of-birth">Fødselsdato</label>
+        <input type="date" id="date-of-birth" required />
+        <button type="submit" id="show-facts-btn">Se fakta</button>
+      </form>
+      <p id="error-text" class="error" style="display:none;"></p>
+    </section>
+
+   <section class="results">
+      <h2>Dine fakta</h2>
+      <ul id="facts-container"></ul>
+    </section>
 
     <script>
 
         const dobInput = document.getElementById("date-of-birth");
+        const form = document.getElementById("facts-form");
         const showFactsBtn = document.getElementById("show-facts-btn");
         const factsContainer = document.getElementById("facts-container");
+        const errorText = document.getElementById("error-text");
+        const clockElement = document.getElementById("live-clock");
+
+        let agingTimer = null; //for at vi kan lade uret nulstille hvis man taster igen
 
         async function fetchFacts(dob) {
             const url = "/facts?dateOfBirth=" + encodeURIComponent(dob);
@@ -74,21 +121,24 @@
         }
 
         function showError(message) {
-            const p = document.createElement("p");
-            p.className = "error";
-            p.textContent = message;
-            factsContainer.appendChild(p);
+            errorText.textContent = message;
+            errorText.style.display = "block";
+        }
+
+        function clearError() {
+            errorText.innerText = "";
+            errorText.style.display = "none";
         }
 
         function addFact(label, value) {
-            const p = document.createElement("p");
+            const li = document.createElement("li");
             const b = document.createElement("b");
 
             b.textContent = label + ":";
-            p.appendChild(b);
-            p.textContent += value;
+            li.appendChild(b);
+            li.append (" " + value);
 
-            factsContainer.appendChild(p);
+            factsContainer.appendChild(li);
         }
 
         function renderFacts(data) {
@@ -102,14 +152,17 @@
             addFact("Klokken lige nu", new Date(data.now).toLocaleString());
         }
 
-        async function handleShowFacts() {
+        async function handleShowFacts(e) {
+            e.preventDefault();
             factsContainer.textContent = "";
+            clearError();
+
             const dob = dobInput.value;
             if (!dob) {
                 showError("Indtast en dato først");
                 return;
-
             }
+
             try {
                 const data = await fetchFacts(dob);
                 if (data && data.error) {
@@ -124,9 +177,25 @@
             }
         }
 
+
+        function startClock() {
+            const now = new Date();
+            clockElement.textContent = `${now.toLocaleTimeString} - husk, du bliver ældre og ældre...`;
+            
+        }
+
+        function updateClock() {
+            if (!clockElement) {
+                return;
+            }
+            updateClock(clockElement);
+            setInterval(() => updateClock(clockElement), 1000); //vi opdatere klokken hvert sekund
+        }
+
+        form.addEventListener("submit", handleShowFacts);
         showFactsBtn.addEventListener("click", handleShowFacts);
 
     </script>
 
 </body>
-</html>m
+</html>
