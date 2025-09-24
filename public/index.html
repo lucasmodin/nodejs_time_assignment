@@ -154,7 +154,6 @@
             addFact("Åndedrag", Number(data.breaths).toLocaleString());
             addFact("Skridt", Number(data.steps).toLocaleString());
             addFact("Søvntimer", Number(data.sleepHours).toLocaleString());
-            addFact("Klokken lige nu", new Date(data.now).toLocaleString());
         }
 
         async function handleShowFacts(e) {
