@@ -67,9 +67,17 @@
                 }
                 const data = await response.json();
                 return data;
+
             } catch (error) {
                 throw new Error("kunne ikke hente data: " + error.message);
             }
+        }
+
+        function showError(message) {
+            const p = document.createElement("p");
+            p.className = "error";
+            p.textContent = message;
+            factsContainer.appendChild(p);
         }
 
         function addFact(label, value) {
@@ -94,13 +102,29 @@
             addFact("Klokken lige nu", new Date(data.now).toLocaleString());
         }
 
-        function handleShowFacts() {
+        async function handleShowFacts() {
             factsContainer.textContent = "";
-        
+            const dob = dobInput.value;
+            if (!dob) {
+                showError("Indtast en dato først");
+                return;
+
+            }
+            try {
+                const data = await fetchFacts(dob);
+                if (data && data.error) {
+                    showError(data.error);
+                    return;
+                }
+                renderFacts(data);
+
+            } catch(error) {
+                showError(error.message);
+                console.log(error);
+            }
         }
 
-
-
+        showFactsBtn.addEventListener("click", handleShowFacts);
 
     </script>
 
