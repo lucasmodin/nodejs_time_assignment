@@ -76,6 +76,19 @@
         border-radius: 8px;
     }
 
+    .party-mode {
+        background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1);
+        background-size: 400% 400%;
+        animation: gradientShift 8s ease infinite;
+        color: white;
+    }
+
+    @keyframes gradientShift {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+
   </style>
 </head>
 <body>
@@ -199,6 +212,10 @@
         startClock();
         form.addEventListener("submit", handleShowFacts);
         showFactsBtn.addEventListener("click", handleShowFacts);
+        //WARNING DO NOT CLICK THE CLOCK!
+        clockElement.addEventListener("click", () => {
+            document.body.classList.toggle("party-mode");
+        });
 
     </script>
 
