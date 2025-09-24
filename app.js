@@ -1,4 +1,4 @@
-const express = require ("express0")
+const express = require ("express")
 const app = express();
 
 const assumptions = {
@@ -60,9 +60,11 @@ app.get("/", (req, res) => {
 
 app.get("/facts", (req, res) => {
     const {dateOfBirth} = req.query;
-    
+
     const birthDate = new Date(dateOfBirth);
-    const now = new Date();
+    const facts = calculateFacts(birthDate);
+    res.send({ data: dateOfBirth, ...facts})
+    
 });
 
 
