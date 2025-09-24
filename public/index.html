@@ -6,58 +6,58 @@
     <title>Kropsfakta</title>
     <style>
     body { 
-    font-family: Arial, sans-serif;
-    padding: 20px;
-    background: #f5f5f5;
-    color: #222;
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f5f5f5;
+        color: #222;
     }
 
     h1 {
-    margin-bottom: 10px;
+        margin-bottom: 10px;
     }
 
     #date-of-birth {
-    padding: 5px;
-    font-size: 1rem;
+        padding: 5px;
+        font-size: 1rem;
     }
 
     button {
-    padding: 6px 12px;
-    font-size: 1rem;
-    margin-left: 5px;
-    cursor: pointer;
+        padding: 6px 12px;
+        font-size: 1rem;
+        margin-left: 5px;
+        cursor: pointer;
     }
     
     .results {
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    padding: 12px;
-    margin-top: 16px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 12px;
+        margin-top: 16px;
     }
 
     #facts-container {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+        list-style: none;
+        padding: 0;
+        margin: 0;
     }
 
     #facts-container li {
-    padding: 6px 0;
-    border-bottom: 1px solid #eee;
+        padding: 6px 0;
+        border-bottom: 1px solid #eee;
     }
 
     #facts-container li:last-child {
-    border-bottom: none;
+        border-bottom: none;
     }
 
     #facts-container b {
-    margin-right: 6px;
+        margin-right: 6px;
     }
 
     .error {
-    color: red;
-    margin-top: 8px;
+        color: red;
+        margin-top: 8px;
     }
 
     .muted {
@@ -74,6 +74,7 @@
         background: #ffe066;          
         padding: 6px 12px;
         border-radius: 8px;
+        cursor: pointer;
     }
 
     .party-mode {
@@ -87,6 +88,31 @@
         0% {background-position: 0% 50%;}
         50% {background-position: 100% 50%;}
         100% {background-position: 0% 50%;}
+    }
+
+    .party-mode .results {
+        background: rgba(0,0,0,0.55);
+        border-color: rgba(255,255,255,0.35);
+        color: #fff;
+    }
+
+    .party-mode #facts-container li {
+        border-bottom-color: rgba(255,255,255,0.2);
+    }
+
+    .party-mode #facts-container b {
+        color: #fff;
+    }
+
+    .party-mode .error {
+        color: #ffdddd; 
+    }
+
+    
+    .party-mode button {
+        background: rgba(255,255,255,0.9);
+        color: #111;
+        border: 1px solid rgba(0,0,0,0.2);
     }
 
   </style>
@@ -127,10 +153,10 @@
 
             try {
                 const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error("server fejl: " + response.status);
-                }
                 const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data?.error || `serverfejl (${response.status})`);
+                }
                 return data;
 
             } catch (error) {
@@ -163,7 +189,7 @@
             addFact("Alder (år)", data.years);
             addFact("Sekunder levet", Number(data.seconds).toLocaleString());
             addFact("Antal blink", Number(data.blinks).toLocaleString());
-            addFact("Hjerteslag", Number(data.heartBeats));
+            addFact("Hjerteslag", Number(data.heartBeats).toLocaleString());
             addFact("Åndedrag", Number(data.breaths).toLocaleString());
             addFact("Skridt", Number(data.steps).toLocaleString());
             addFact("Søvntimer", Number(data.sleepHours).toLocaleString());
@@ -182,10 +208,6 @@
 
             try {
                 const data = await fetchFacts(dob);
-                if (data && data.error) {
-                    showError(data.error);
-                    return;
-                }
                 renderFacts(data);
 
             } catch(error) {
@@ -197,8 +219,19 @@
 
         function updateClock(clockEle) {
             const now = new Date();
-            clockEle.textContent = `${now.toLocaleTimeString()} - husk, du bliver ældre og ældre...`;
+            const seconds = now.getSeconds();
             
+            const intervalIndex = Math.floor(seconds / 5);
+
+            const hints = [
+                "husk, du bliver ældre og ældre...",
+                "tiden flyver, men du kan stadig have det sjovt!",
+                "måske... du bare liiige skulle klikke her?",
+                "livet er kort - tryk på klokken!",
+                ];
+            
+            const hint = hints[intervalIndex % hints.length];
+            clockEle.textContent = `${now.toLocaleTimeString()} - ${hint}`; 
         }
 
         function startClock() {
@@ -211,7 +244,6 @@
 
         startClock();
         form.addEventListener("submit", handleShowFacts);
-        showFactsBtn.addEventListener("click", handleShowFacts);
         //WARNING DO NOT CLICK THE CLOCK!
         clockElement.addEventListener("click", () => {
             document.body.classList.toggle("party-mode");

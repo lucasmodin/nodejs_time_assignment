@@ -62,6 +62,12 @@ app.get("/facts", (req, res) => {
     const {dateOfBirth} = req.query;
 
     const birthDate = new Date(dateOfBirth);
+    const timeNow = new Date();
+
+    if(birthDate > timeNow) {
+        return res.status(400).send({ error: "datoen skal ligge i fortiden"});
+    }
+
     const facts = calculateFacts(birthDate);
     res.send({ data: dateOfBirth, ...facts})
     
