@@ -45,6 +45,64 @@
     <h1>Fakta om din krop</h1>
     <p>Har du også nogle gange tænkt: "Har jeg overhovedet oprettet noget med mit liv?"</p>
     <p>Så kan du ånde lettet op, for selv hvis du ikke har, så har din krop knoklet for dig hele vejen</p>
-    
+
+    <input type="date" id="date-of-birth">
+    <button id="show-facts-btn">Se fakta</button>
+
+    <div id="facts-container"></div>
+
+    <script>
+
+        const dobInput = document.getElementById("date-of-birth");
+        const showFactsBtn = document.getElementById("show-facts-btn");
+        const factsContainer = document.getElementById("facts-container");
+
+        async function fetchFacts(dob) {
+            const url = "/facts?dateOfBirth=" + encodeURIComponent(dob);
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error("server fejl: " + response.status);
+                }
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                throw new Error("kunne ikke hente data: " + error.message);
+            }
+        }
+
+        function addFact(label, value) {
+            const p = document.createElement("p");
+            const b = document.createElement("b");
+
+            b.textContent = label + ":";
+            p.appendChild(b);
+            p.textContent += value;
+
+            factsContainer.appendChild(p);
+        }
+
+        function renderFacts(data) {
+            addFact("Alder (år)", data.years);
+            addFact("Sekunder levet", Number(data.seconds).toLocaleString());
+            addFact("Antal blink", Number(data.blinks).toLocaleString());
+            addFact("Hjerteslag", Number(data.heartBeats));
+            addFact("Åndedrag", Number(data.breaths).toLocaleString());
+            addFact("Skridt", Number(data.steps).toLocaleString());
+            addFact("Søvntimer", Number(data.sleepHours).toLocaleString());
+            addFact("Klokken lige nu", new Date(data.now).toLocaleString());
+        }
+
+        function handleShowFacts() {
+            factsContainer.textContent = "";
+        
+        }
+
+
+
+
+    </script>
+
 </body>
 </html>m
